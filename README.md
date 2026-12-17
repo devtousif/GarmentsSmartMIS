@@ -183,33 +183,67 @@ Each production stage can be monitored through its respective work-center record
 
 ## System Architecture
 
-```text
-+-----------------------------------+
-|          Angular Frontend         |
-|                                   |
-| Dashboard | Production | Devices  |
-| Network   | Teams      | Admin    |
-+----------------+------------------+
-                 |
-                 | REST API / JWT
-                 |
-+----------------v------------------+
-|       ASP.NET Core Web API         |
-|                                   |
-| Authentication & Authorization   |
-| Business Logic & API Endpoints    |
-| Entity Framework Core             |
-+----------------+------------------+
-                 |
-                 |
-+----------------v------------------+
-|        Microsoft SQL Server       |
-|                                   |
-| Employees | Users | Work Centers  |
-| Devices   | Production Blocks    |
-| Routers   | Team Agendas          |
-+-----------------------------------+
-```
+GarmentsSmartMIS is organized into four main layers: **Users**, **Hosting**, **Application & Data**, and the **Developer Workflow**.
+
+### Architecture Overview
+
+The diagram below illustrates the user roles, hosted Angular single-page application, ASP.NET Core API, SignalR real-time updates, Microsoft SQL Server database, and the separate Visual Studio/GitHub deployment workflow.
+
+<p align="center">
+  <img src="docs/architecture/garmentssmartmis-system-architecture.png" alt="GarmentsSmartMIS four-layer system architecture" width="100%">
+</p>
+
+### 1. Users
+
+- **Admin:** Full control.
+- **ME-KSI / SM Team:** Department users.
+- **Network team:** Manages devices and routers.
+
+Users access the application over HTTPS.
+
+### 2. Hosting & Presentation
+
+The application is hosted on the MonsterASP.NET free plan using IIS with one deployment. The Angular 22 SPA is served from the API application's `wwwroot` directory.
+
+The presentation layer includes:
+
+- Login with role-based routing.
+- Dashboard with KPIs and live updates.
+- Employee management.
+- Device and router management.
+- Administrative tools for credentials and access.
+
+The Angular application communicates with the backend through REST APIs using JWT authentication. Live updates are delivered through SignalR.
+
+### 3. Application & Data
+
+**Application layer — ASP.NET Core 10 Web API**
+
+- JWT authentication and role policies using ASP.NET Identity and password hashing.
+- REST controllers for authentication, employees, devices, routers, and dashboard functions.
+- SignalR hub for real-time push updates.
+- Entity Framework Core 10 for entities and queries.
+
+**Data layer — Microsoft SQL Server (MonsterASP)**
+
+The diagram identifies these principal data groups:
+
+- Employees (500)
+- Devices (526)
+- Routers (13)
+- Users and roles
+
+The application accesses the database through Entity Framework Core and SQL.
+
+### 4. Developer Workflow
+
+The developer workflow is separate from the runtime application layers:
+
+- **Visual Studio:** Uses a Web Deploy publish profile to publish the application to the host.
+- **GitHub repository:** Stores source code; secrets are excluded through `.gitignore`.
+- Code is pushed to GitHub separately from publishing the deployed application.
+
+> **Hosting note:** The architecture diagram describes the deployment and data arrangement represented for this project. Hosting limits and service behavior may depend on the current MonsterASP.NET plan and configuration.
 
 ## Project Structure
 
@@ -235,6 +269,8 @@ GarmentsSmartMIS/
 │       └── package.json
 │
 ├── docs/
+│   ├── architecture/
+│   │   └── garmentssmartmis-system-architecture.png
 │   └── screenshots/
 │       ├── dashboard.png
 │       ├── devices.png
